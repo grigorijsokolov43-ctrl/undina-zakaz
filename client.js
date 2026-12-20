@@ -1,21 +1,49 @@
-const DB_KEY='undina-zakaz-v1';
-const seed={clients:[],products:[],orders:[]};
-let db=loadDb(),cart={};
+const supabaseClient = window.supabase.createClient(window.UNDINA_SUPABASE_URL, window.UNDINA_SUPABASE_KEY);
 const $=id=>document.getElementById(id);
-function loadDb(){try{return {...seed,...JSON.parse(localStorage.getItem(DB_KEY)||'{}')}}catch{return {...seed}}}
-function saveDb(){localStorage.setItem(DB_KEY,JSON.stringify(db))}
-function money(n){return new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(n||0)+' ₽'}
-function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function visibleProducts(){const q=$('search').value.trim().toLowerCase();return db.products.map((p,index)=>({...p,index})).filter(p=>!q||p.name.toLowerCase().includes(q))}
-function renderCatalog(){const products=visibleProducts();$('catalog-count').textContent=db.products.length?db.products.length+' позиций в каталоге':'Каталог пока пуст';$('catalog').innerHTML=products.length?products.map(p=>`<article class="product"><div class="product-icon">📦</div><h3>${safe(p.name)}</h3><div class="unit">Цена за ${safe(p.unit||'шт.')}</div><div class="product-bottom"><div class="price">${money(p.price)}</div><button class="add-btn" data-add="${p.index}">＋ В корзину</button></div></article>`).join(''):'<div class="empty"><b>'+(db.products.length?'Ничего не найдено':'Каталог ещё не заполнен')+'</b>'+(db.products.length?'Попробуйте изменить поисковый запрос.':'Когда менеджер добавит товары в каталог, они появятся здесь.')+'</div>'}
-function cartItems(){return Object.entries(cart).map(([key,qty])=>({index:Number(key),qty,product:db.products[Number(key)]})).filter(x=>x.product&&x.qty>0)}
-function cartTotal(){return cartItems().reduce((s,x)=>s+x.product.price*x.qty,0)}
-function renderCart(){const items=cartItems(),count=items.reduce((s,x)=>s+x.qty,0);$('cart-count').textContent=count;$('cart-sum').textContent=money(cartTotal());$('dialog-sum').textContent=money(cartTotal());$('cart-lines').innerHTML=items.length?items.map(x=>`<div class="cart-line"><div><b>${safe(x.product.name)}</b><small>${money(x.product.price)} / ${safe(x.product.unit||'шт.')} · ${money(x.product.price*x.qty)}</small></div><div class="qty"><button data-minus="${x.index}">−</button><b>${x.qty}</b><button data-plus="${x.index}">+</button></div></div>`).join(''):'<div class="empty"><b>Корзина пока пустая</b>Добавьте товары из каталога.</div>'}
-function toast(message){$('toast').textContent=message;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2300)}
-$('catalog').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(!b)return;const i=b.dataset.add;cart[i]=(cart[i]||0)+1;renderCart();toast('Товар добавлен в корзину')});
-$('cart-lines').addEventListener('click',e=>{const plus=e.target.closest('[data-plus]'),minus=e.target.closest('[data-minus]');if(plus){const i=plus.dataset.plus;cart[i]=(cart[i]||0)+1}if(minus){const i=minus.dataset.minus;cart[i]=(cart[i]||0)-1;if(cart[i]<=0)delete cart[i]}renderCart()});
+const money=n=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(Number(n)||0)+' ₽';
+const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let store=null,products=[],cart={};
+const storeSlug=new URLSearchParams(location.search).get('store');
+function toast(message){$('toast').textContent=message;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2600)}
+function cartItems(){return Object.entries(cart).map(([id,qty])=>({product:products.find(p=>p.id===id),qty})).filter(x=>x.product&&x.qty>0)}
+function cartTotal(){return cartItems().reduce((s,x)=>s+Number(x.product.price)*x.qty,0)}
+function renderCatalog(){
+ const q=$('search').value.trim().toLowerCase();
+ const list=products.filter(p=>!q||p.name.toLowerCase().includes(q));
+ $('catalog-count').textContent=products.length?products.length+' позиций в каталоге':'Каталог пока пуст';
+ $('catalog').innerHTML=list.length?list.map(p=>`<article class="product"><div class="product-icon">📦</div><h3>${safe(p.name)}</h3><div class="unit">Цена за ${safe(p.unit||'шт.')}</div><div class="product-bottom"><div class="price">${money(p.price)}</div><button class="add-btn" data-add="${p.id}">＋ В корзину</button></div></article>`).join(''):'<div class="empty"><b>'+(products.length?'Ничего не найдено':'Каталог пока пуст')+'</b>'+(products.length?'Попробуйте изменить поисковый запрос.':'Магазин ещё не добавил товары.')+'</div>';
+}
+function renderCart(){
+ const items=cartItems(),count=items.reduce((s,x)=>s+x.qty,0);
+ $('cart-count').textContent=count;$('cart-sum').textContent=money(cartTotal());$('dialog-sum').textContent=money(cartTotal());
+ $('cart-lines').innerHTML=items.length?items.map(x=>`<div class="cart-line"><div><b>${safe(x.product.name)}</b><small>${money(x.product.price)} / ${safe(x.product.unit||'шт.')} · ${money(x.product.price*x.qty)}</small></div><div class="qty"><button data-minus="${x.product.id}">−</button><b>${x.qty}</b><button data-plus="${x.product.id}">+</button></div></div>`).join(''):'<div class="empty"><b>Корзина пока пустая</b>Добавьте товары из каталога.</div>';
+}
+$('catalog').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(!b)return;const id=b.dataset.add;cart[id]=(cart[id]||0)+1;renderCart();toast('Товар добавлен в корзину')});
+$('cart-lines').addEventListener('click',e=>{const plus=e.target.closest('[data-plus]'),minus=e.target.closest('[data-minus]');if(plus){const id=plus.dataset.plus;cart[id]=(cart[id]||0)+1}if(minus){const id=minus.dataset.minus;cart[id]=(cart[id]||0)-1;if(cart[id]<=0)delete cart[id]}renderCart()});
 $('search').addEventListener('input',renderCatalog);
 $('open-cart').onclick=()=>$('cart-dialog').showModal();
 $('close-cart').onclick=()=>$('cart-dialog').close();
-$('checkout-form').addEventListener('submit',e=>{e.preventDefault();const items=cartItems();if(!items.length){toast('Сначала добавьте товары в корзину');return}const f=new FormData(e.target),name=String(f.get('name')||'').trim(),phone=String(f.get('phone')||'').trim(),comment=String(f.get('comment')||'').trim();if(!name||!phone)return;let client=db.clients.find(c=>c.name.toLowerCase()===name.toLowerCase());if(!client){client={name,phone};db.clients.push(client)}else if(phone)client.phone=phone;const orderItems=items.map(x=>({name:x.product.name,qty:x.qty,unit:x.product.unit||'шт.',price:Number(x.product.price)||0}));const id=String(Date.now()).slice(-7);db.orders.push({id,client:name,phone,comment,date:new Date().toLocaleString('ru-RU'),items:orderItems,total:cartTotal(),status:'Новый',source:'Клиентская витрина'});saveDb();cart={};renderCart();$('cart-dialog').close();e.target.reset();toast('Заявка оформлена! Спасибо.')});
-renderCatalog();renderCart();
+$('checkout-form').addEventListener('submit',async e=>{
+ e.preventDefault();const items=cartItems();if(!items.length){toast('Сначала добавьте товары в корзину');return}
+ const f=new FormData(e.target),name=String(f.get('name')||'').trim(),phone=String(f.get('phone')||'').trim(),comment=String(f.get('comment')||'').trim();
+ if(!name||!phone)return;
+ const button=e.target.querySelector('[type="submit"]');button.disabled=true;button.textContent='Отправляем…';
+ try{
+  const payload=items.map(x=>({product_id:x.product.id,quantity:x.qty}));
+  const {data,error}=await supabaseClient.rpc('place_order',{p_store_slug:store.slug,p_customer_name:name,p_customer_phone:phone,p_comment:comment,p_items:payload});
+  if(error)throw error;
+  cart={};renderCart();$('cart-dialog').close();e.target.reset();toast('Заказ отправлен! Номер: '+String(data).slice(0,8));
+ }catch(err){console.error(err);toast('Не удалось отправить заказ: '+(err.message||'ошибка сервера'))}
+ finally{button.disabled=false;button.textContent='Отправить заказ'}
+});
+async function start(){
+ if(!storeSlug){$('catalog-count').textContent='Не указана ссылка магазина';$('catalog').innerHTML='<div class="empty"><b>Откройте ссылку магазина</b>В адресе страницы должен быть указан магазин.</div>';return}
+ $('catalog-count').textContent='Загружаем каталог…';
+ const {data,error}=await supabaseClient.rpc('get_store_catalog',{p_store_slug:storeSlug});
+ if(error||!data||!data.store){console.error(error);$('catalog-count').textContent='Не удалось загрузить каталог';$('catalog').innerHTML='<div class="empty"><b>Магазин не найден</b>Проверьте ссылку или попробуйте позже.</div>';return}
+ store=data.store;products=data.products||[];
+ document.title='Заказ товаров · '+store.name;
+ document.querySelector('.intro h1').innerHTML='Выберите товары<br><em>для вашего заказа</em>';
+ renderCatalog();renderCart();
+}
+start();
