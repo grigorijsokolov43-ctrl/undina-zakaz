@@ -30,6 +30,7 @@ async function startManager(user){
  const {data:p,error:pe}=await supabaseClient.from('products').select('*').eq('store_id',store.id).order('created_at',{ascending:false});
  if(pe){notice('Не удалось загрузить товары: '+pe.message);return}products=p||[];
  await loadOrders();render();
+ if(!window.__orderRefresh)window.__orderRefresh=setInterval(async()=>{if(store){await loadOrders();render()}},15000);
 }
 async function loadOrders(){
  const {data,error}=await supabaseClient.from('orders').select('*, order_items(*)').eq('store_id',store.id).order('created_at',{ascending:false});
@@ -58,4 +59,4 @@ $('orders-list').addEventListener('change',async e=>{const s=e.target.closest('[
 window.copyOrder=id=>{const o=orders.find(x=>x.id===id);if(!o)return;const textOrder=`ЗАКАЗ №${o.id.slice(0,8)}\nКлиент: ${o.customer_name}\nТелефон: ${o.customer_phone}\n${(o.order_items||[]).map(i=>i.product_name+' — '+i.quantity+' × '+money(i.price)).join('\n')}\nИТОГО: ${money(o.total)}\nКомментарий: ${o.comment||'нет'}`;if(navigator.clipboard?.writeText)navigator.clipboard.writeText(textOrder).then(()=>notice('Заказ скопирован. Вставь его в чат MAX.')).catch(()=>prompt('Скопируй заказ:',textOrder));else prompt('Скопируй заказ:',textOrder)};
 authScreen();
 supabaseClient.auth.getSession().then(({data})=>{if(data.session)startManager(data.session.user)});
-supabaseClient.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_IN'&&session?.user)startManager(session.user);if(event==='SIGNED_OUT')authScreen()});
+supabaseClient.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT')authScreen()});
