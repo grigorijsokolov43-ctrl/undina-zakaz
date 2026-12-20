@@ -96,6 +96,38 @@ async function loadCustomer(user) {
     throw new Error('В ссылке не указан магазин.');
   }
 
+  const { data: storeInfo, error: storeError } =
+    await supabaseClient.rpc('get_store_info', {
+      p_store_slug: storeSlug
+    });
+
+  if (storeError) throw storeError;
+  if (!storeInfo) throw new Error('Магазин не найден.');
+
+  store = storeInfo;
+
+  let { data: profile, error } = await supabaseClient
+    .from('customers')
+    .select('*')
+    .eq('id', user.id)
+    .eq('store_id', store.id)
+    .maybeSingle();
+
+  if (error) throw error;
+
+  if (!profile) {
+    profile = await registerProfile(user);
+  }
+
+  customer = profile;
+  currentUser = user;
+
+  showStorefront();
+  await loadCatalog();
+  await loadHistory();
+}
+  }
+
   const { data: stores, error: storeError } =
     await supabaseClient
       .from('stores')
