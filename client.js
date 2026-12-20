@@ -39,9 +39,23 @@ $('checkout-form').addEventListener('submit',async e=>{
 async function start(){
  if(!storeSlug){$('catalog-count').textContent='Не указана ссылка магазина';$('catalog').innerHTML='<div class="empty"><b>Откройте ссылку магазина</b>В адресе страницы должен быть указан магазин.</div>';return}
  $('catalog-count').textContent='Загружаем каталог…';
- const {data,error}=await supabaseClient.rpc('get_store_catalog',{p_store_slug:storeSlug});
- if(error||!data||!data.store){console.error(error);$('catalog-count').textContent='Не удалось загрузить каталог';$('catalog').innerHTML='<div class="empty"><b>Магазин не найден</b>Проверьте ссылку или попробуйте позже.</div>';return}
- store=data.store;products=data.products||[];
+ try {
+  const {data,error}=await supabaseClient.rpc('get_store_catalog',{p_store_slug:storeSlug});
+  if(error) throw error;
+  if(!data || !data.store){
+   console.error('Ответ get_store_catalog:',data);
+   $('catalog-count').textContent='Каталог не найден';
+   $('catalog').innerHTML='<div class="empty"><b>Сервер не вернул данные магазина</b>Проверьте настройки каталога.</div>';
+   return;
+  }
+  store=data.store;products=Array.isArray(data.products)?data.products:[];
+ } catch(err) {
+  console.error('Ошибка загрузки каталога:',err);
+  const reason=[err.code,err.message,err.details,err.hint].filter(Boolean).join(' · ');
+  $('catalog-count').textContent='Ошибка загрузки каталога';
+  $('catalog').innerHTML='<div class="empty"><b>Не удалось загрузить каталог</b><span>'+safe(reason||'Неизвестная ошибка')+'</span></div>';
+  return;
+ }
  document.title='Заказ товаров · '+store.name;
  document.querySelector('.intro h1').innerHTML='Выберите товары<br><em>для вашего заказа</em>';
  renderCatalog();renderCart();
