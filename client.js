@@ -1,0 +1,21 @@
+const DB_KEY='undina-zakaz-v1';
+const seed={clients:[],products:[],orders:[]};
+let db=loadDb(),cart={};
+const $=id=>document.getElementById(id);
+function loadDb(){try{return {...seed,...JSON.parse(localStorage.getItem(DB_KEY)||'{}')}}catch{return {...seed}}}
+function saveDb(){localStorage.setItem(DB_KEY,JSON.stringify(db))}
+function money(n){return new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(n||0)+' ₽'}
+function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function visibleProducts(){const q=$('search').value.trim().toLowerCase();return db.products.map((p,index)=>({...p,index})).filter(p=>!q||p.name.toLowerCase().includes(q))}
+function renderCatalog(){const products=visibleProducts();$('catalog-count').textContent=db.products.length?db.products.length+' позиций в каталоге':'Каталог пока пуст';$('catalog').innerHTML=products.length?products.map(p=>`<article class="product"><div class="product-icon">📦</div><h3>${safe(p.name)}</h3><div class="unit">Цена за ${safe(p.unit||'шт.')}</div><div class="product-bottom"><div class="price">${money(p.price)}</div><button class="add-btn" data-add="${p.index}">＋ В корзину</button></div></article>`).join(''):'<div class="empty"><b>'+(db.products.length?'Ничего не найдено':'Каталог ещё не заполнен')+'</b>'+(db.products.length?'Попробуйте изменить поисковый запрос.':'Когда менеджер добавит товары в каталог, они появятся здесь.')+'</div>'}
+function cartItems(){return Object.entries(cart).map(([key,qty])=>({index:Number(key),qty,product:db.products[Number(key)]})).filter(x=>x.product&&x.qty>0)}
+function cartTotal(){return cartItems().reduce((s,x)=>s+x.product.price*x.qty,0)}
+function renderCart(){const items=cartItems(),count=items.reduce((s,x)=>s+x.qty,0);$('cart-count').textContent=count;$('cart-sum').textContent=money(cartTotal());$('dialog-sum').textContent=money(cartTotal());$('cart-lines').innerHTML=items.length?items.map(x=>`<div class="cart-line"><div><b>${safe(x.product.name)}</b><small>${money(x.product.price)} / ${safe(x.product.unit||'шт.')} · ${money(x.product.price*x.qty)}</small></div><div class="qty"><button data-minus="${x.index}">−</button><b>${x.qty}</b><button data-plus="${x.index}">+</button></div></div>`).join(''):'<div class="empty"><b>Корзина пока пустая</b>Добавьте товары из каталога.</div>'}
+function toast(message){$('toast').textContent=message;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2300)}
+$('catalog').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(!b)return;const i=b.dataset.add;cart[i]=(cart[i]||0)+1;renderCart();toast('Товар добавлен в корзину')});
+$('cart-lines').addEventListener('click',e=>{const plus=e.target.closest('[data-plus]'),minus=e.target.closest('[data-minus]');if(plus){const i=plus.dataset.plus;cart[i]=(cart[i]||0)+1}if(minus){const i=minus.dataset.minus;cart[i]=(cart[i]||0)-1;if(cart[i]<=0)delete cart[i]}renderCart()});
+$('search').addEventListener('input',renderCatalog);
+$('open-cart').onclick=()=>$('cart-dialog').showModal();
+$('close-cart').onclick=()=>$('cart-dialog').close();
+$('checkout-form').addEventListener('submit',e=>{e.preventDefault();const items=cartItems();if(!items.length){toast('Сначала добавьте товары в корзину');return}const f=new FormData(e.target),name=String(f.get('name')||'').trim(),phone=String(f.get('phone')||'').trim(),comment=String(f.get('comment')||'').trim();if(!name||!phone)return;let client=db.clients.find(c=>c.name.toLowerCase()===name.toLowerCase());if(!client){client={name,phone};db.clients.push(client)}else if(phone)client.phone=phone;const orderItems=items.map(x=>({name:x.product.name,qty:x.qty,unit:x.product.unit||'шт.',price:Number(x.product.price)||0}));const id=String(Date.now()).slice(-7);db.orders.push({id,client:name,phone,comment,date:new Date().toLocaleString('ru-RU'),items:orderItems,total:cartTotal(),status:'Новый',source:'Клиентская витрина'});saveDb();cart={};renderCart();$('cart-dialog').close();e.target.reset();toast('Заявка оформлена! Спасибо.')});
+renderCatalog();renderCart();
