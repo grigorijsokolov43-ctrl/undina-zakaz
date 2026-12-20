@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="app-shell">
+  <div class="app-shell" style="display:none">
     <aside class="sidebar">
       <div class="brand"><div class="brand-mark">У</div><div><b>УНДИНА</b><span>ЗАКАЗ</span></div></div>
       <nav>
@@ -17,7 +17,7 @@
         <button class="nav-btn" data-view="clients">Клиенты</button>
         <button class="nav-btn" data-view="products">Каталог</button>
       </nav>
-      <div class="sidebar-bottom"><a class="client-preview-link" href="client.html">Открыть витрину клиента ↗</a><div class="local-mode"><span class="online-dot"></span> Локальный режим</div></div>
+      <div class="sidebar-bottom"><a id="client-preview-link" class="client-preview-link" href="client.html">Открыть витрину клиента ↗</a><div class="local-mode"><span class="online-dot"></span> Облачный режим</div></div>
     </aside>
     <main class="main">
       <header class="topbar"><div><div class="eyebrow">ПАНЕЛЬ УПРАВЛЕНИЯ</div><h1 id="page-title">Входящие заказы</h1></div><button class="primary" id="header-action">＋ Новый заказ</button></header>
@@ -34,10 +34,12 @@
         <div class="section-head"><div><h2>Каталог товаров</h2><p>Товары для оформления заявок</p></div><button class="primary" id="add-product">＋ Добавить товар</button></div>
         <div id="products-list" class="product-grid"></div>
       </section>
-      <footer>УНДИНА-ЗАКАЗ <span>Первая версия · данные хранятся на этом устройстве</span></footer>
+      <footer>УНДИНА-ЗАКАЗ <span>Облачная версия · общая база заказов</span></footer>
     </main>
   </div>
-  <dialog id="modal"><form id="modal-form" method="dialog"><div class="modal-head"><h2 id="modal-title">Новая запись</h2><button type="button" class="close" id="modal-close">×</button></div><div id="modal-fields"></div><div class="modal-actions"><button type="button" class="secondary" id="modal-cancel">Отмена</button><button class="primary" value="save">Сохранить</button></div></form></dialog>
+  <dialog id="modal"><form id="modal-form"><div class="modal-head"><h2 id="modal-title">Новая запись</h2><button type="button" class="close" id="modal-close">×</button></div><div id="modal-fields"></div><div class="modal-actions"><button type="button" class="secondary" id="modal-cancel">Отмена</button><button class="primary" type="submit">Сохранить</button></div></form></dialog>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
