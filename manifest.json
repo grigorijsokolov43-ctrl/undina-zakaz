@@ -1,0 +1,10 @@
+{
+  "name": "УНДИНА-ЗАКАЗ",
+  "short_name": "Ундина",
+  "lang": "ru",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b131a",
+  "theme_color": "#101a22",
+  "description": "Приём и обработка заказов клиентов"
+}
