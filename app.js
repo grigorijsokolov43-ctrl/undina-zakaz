@@ -23,9 +23,22 @@ function addClient(){openModal('Новый клиент',input('name','Назв�
 function addProduct(){openModal('Новый товар',input('name','Название товара','Например, Филе цыплёнка')+input('unit','Единица измерения','кг')+input('price','Цена за единицу','0','number'),f=>{db.products.push({name:f.get('name').trim(),unit:f.get('unit').trim()||'шт.',price:Number(f.get('price'))||0});save()})}
 function addOrder(){
  if(!db.clients.length||!db.products.length){alert('Сначала добавь хотя бы одного клиента и один товар.');return}
- let clientOptions=db.clients.map(c=>`<option>${escapeHtml(c.name)}</option>`).join('');
- let productOptions=db.products.map((p,i)=>`<option value="${i}">${escapeHtml(p.name)} · ${money(p.price)}/${escapeHtml(p.unit)}</option>`).join('');
- openModal('Новый заказ',`<div class="field"><label>Клиент</label><select name="client">${clientOptions}</select></div><div class="field"><label>Товар</label><select name="product">${productOptions}</select></div>`+input('qty','Количество','1','number'),f=>{let p=db.products[Number(f.get('product'))],qty=Number(f.get('qty'));if(!p||qty<=0)return;let id=String(Date.now()).slice(-7);db.orders.push({id,client:f.get('client'),date:new Date().toLocaleString('ru-RU'),items:[{name:p.name,qty,unit:p.unit,price:p.price}],total:p.price*qty,status:'Новый'});save()})
+ const clientOptions=db.clients.map(c=>`<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join('');
+ const productOptions=db.products.map((p,i)=>`<option value="${i}">${escapeHtml(p.name)} · ${money(p.price)}/${escapeHtml(p.unit)}</option>`).join('');
+ const row=()=>`<div class="cart-row"><div class="field"><label>Товар</label><select name="product[]" required>${productOptions}</select></div><div class="field"><label>Количество</label><input name="qty[]" type="number" min="0.01" step="any" value="1" required></div><button type="button" class="secondary remove-row">×</button></div>`;
+ openModal('Новый заказ',`<div class="field"><label>Клиент</label><select name="client">${clientOptions}</select></div><div id="cart-rows">${row()}</div><button type="button" class="secondary" id="add-cart-row">＋ Добавить товар</button><div class="cart-total">Итого: <strong id="cart-total-value">0 ₽</strong></div>`,f=>{
+  const productIds=f.getAll('product[]'), quantities=f.getAll('qty[]');
+  const items=productIds.map((id,i)=>{const p=db.products[Number(id)],qty=Number(quantities[i]);return p&&qty>0?{name:p.name,qty,unit:p.unit,price:p.price}:null}).filter(Boolean);
+  if(!items.length){alert('Добавь хотя бы один товар с количеством больше нуля.');return}
+  const id=String(Date.now()).slice(-7),total=items.reduce((sum,item)=>sum+item.price*item.qty,0);
+  db.orders.push({id,client:f.get('client'),date:new Date().toLocaleString('ru-RU'),items,total,status:'Новый'});save()
+ });
+ const rows=$('cart-rows');
+ const updateTotal=()=>{let total=0;rows.querySelectorAll('.cart-row').forEach(r=>{const p=db.products[Number(r.querySelector('[name="product[]"]').value)],q=Number(r.querySelector('[name="qty[]"]').value);if(p&&q>0)total+=p.price*q});$('cart-total-value').textContent=money(total)};
+ rows.addEventListener('change',updateTotal);rows.addEventListener('input',updateTotal);
+ rows.addEventListener('click',e=>{if(e.target.classList.contains('remove-row')){if(rows.querySelectorAll('.cart-row').length>1)e.target.closest('.cart-row').remove();updateTotal()}});
+ $('add-cart-row').onclick=()=>{rows.insertAdjacentHTML('beforeend',row());updateTotal()};
+ updateTotal();
 }
 $('header-action').onclick=addOrder;$('add-client').onclick=addClient;$('add-product').onclick=addProduct;
 window.copyOrder=id=>{let o=db.orders.find(x=>x.id===id);if(!o)return;let t=`ЗАКАЗ №${o.id}\nКлиент: ${o.client}\n${o.items.map(i=>i.name+' — '+i.qty+' '+i.unit+' × '+money(i.price)).join('\n')}\nИТОГО: ${money(o.total)}\nДата: ${o.date}`;if(navigator.clipboard?.writeText){navigator.clipboard.writeText(t).then(()=>alert('Заказ скопирован. Его можно вставить в чат MAX.')).catch(()=>prompt('Скопируй заказ:',t))}else prompt('Скопируй заказ:',t)};
