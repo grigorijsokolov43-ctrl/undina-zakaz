@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a22">
+  <title>Заказ товаров · УНДИНА</title>
+  <link rel="stylesheet" href="client.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="client.html"><span class="brand-mark">У</span><span><b>УНДИНА</b><small>ЗАКАЗ ТОВАРОВ</small></span></a>
+    <a class="manager-link" href="index.html">Панель менеджера</a>
+  </header>
+  <main class="container">
+    <section class="intro">
+      <div class="eyebrow">ОНЛАЙН-КАТАЛОГ</div>
+      <h1>Выберите товары<br><em>для вашего заказа</em></h1>
+      <p>Добавьте нужные позиции в корзину и отправьте заявку. Мы свяжемся с вами для подтверждения.</p>
+    </section>
+    <section class="catalog-section">
+      <div class="catalog-head">
+        <div><h2>Каталог товаров</h2><p id="catalog-count">Загрузка каталога…</p></div>
+        <label class="search"><span>⌕</span><input id="search" type="search" placeholder="Найти товар"></label>
+      </div>
+      <div id="catalog" class="catalog"></div>
+    </section>
+  </main>
+  <button class="cart-fab" id="open-cart"><span>Корзина</span><b id="cart-count">0</b><strong id="cart-sum">0 ₽</strong></button>
+  <dialog id="cart-dialog">
+    <div class="dialog-head"><div><div class="eyebrow">ВАША ЗАЯВКА</div><h2>Корзина</h2></div><button class="icon-btn" id="close-cart" aria-label="Закрыть">×</button></div>
+    <div id="cart-lines"></div>
+    <div class="cart-total"><span>Итого</span><b id="dialog-sum">0 ₽</b></div>
+    <form id="checkout-form">
+      <h3>Контактные данные</h3>
+      <label>Ваше имя<input name="name" required placeholder="Как к вам обращаться"></label>
+      <label>Телефон<input name="phone" type="tel" required placeholder="+7 (___) ___-__-__"></label>
+      <label>Комментарий к заказу<textarea name="comment" rows="2" placeholder="Удобное время, пожелания и другое"></textarea></label>
+      <button class="submit-btn" type="submit">Отправить заказ</button>
+      <p class="notice">Демонстрационная версия: пока заказ сохраняется только в этом браузере. Подключение общего сервера будет следующим этапом.</p>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="client.js"></script>
+</body>
+</html>
