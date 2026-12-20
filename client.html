@@ -37,10 +37,12 @@
       <label>Телефон<input name="phone" type="tel" required placeholder="+7 (___) ___-__-__"></label>
       <label>Комментарий к заказу<textarea name="comment" rows="2" placeholder="Удобное время, пожелания и другое"></textarea></label>
       <button class="submit-btn" type="submit">Отправить заказ</button>
-      <p class="notice">Демонстрационная версия: пока заказ сохраняется только в этом браузере. Подключение общего сервера будет следующим этапом.</p>
+      <p class="notice">Заказ отправляется на защищённый сервер магазина. Менеджер увидит заявку в своей панели.</p>
     </form>
   </dialog>
   <div id="toast" class="toast" role="status"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
   <script src="client.js"></script>
 </body>
 </html>
