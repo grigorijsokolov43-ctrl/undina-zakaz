@@ -4,13 +4,17 @@ const supabaseClient = window.supabase.createClient(
 );
 
 const $ = id => document.getElementById(id);
+
 const money = n =>
   new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 })
     .format(Number(n) || 0) + ' ₽';
 
 const safe = s => String(s ?? '').replace(/[&<>"']/g, c => ({
-  '&': '&amp;', '<': '&lt;', '>': '&gt;',
-  '"': '&quot;', "'": '&#39;'
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;'
 }[c]));
 
 const storeSlug = new URLSearchParams(location.search).get('store');
@@ -126,42 +130,6 @@ async function loadCustomer(user) {
   await loadCatalog();
   await loadHistory();
 }
-  }
-
-  const { data: stores, error: storeError } =
-    await supabaseClient
-      .from('stores')
-      .select('id,name,slug')
-      .eq('slug', storeSlug)
-      .limit(1);
-
-  if (storeError) throw storeError;
-  if (!stores || !stores.length) {
-    throw new Error('Магазин не найден.');
-  }
-
-  store = stores[0];
-
-  let { data: profile, error } = await supabaseClient
-    .from('customers')
-    .select('*')
-    .eq('id', user.id)
-    .eq('store_id', store.id)
-    .maybeSingle();
-
-  if (error) throw error;
-
-  if (!profile) {
-    profile = await registerProfile(user);
-  }
-
-  customer = profile;
-  currentUser = user;
-
-  showStorefront();
-  await loadCatalog();
-  await loadHistory();
-}
 
 async function loadCatalog() {
   $('catalog-count').textContent = 'Загружаем каталог…';
@@ -186,6 +154,7 @@ async function loadCatalog() {
 
 function renderCatalog() {
   const q = $('search').value.trim().toLowerCase();
+
   const list = products.filter(p =>
     p.name.toLowerCase().includes(q)
   );
@@ -193,8 +162,9 @@ function renderCatalog() {
   $('catalog-count').textContent =
     products.length + ' позиций в каталоге';
 
-$('catalog').innerHTML = list.length
-    ? list.map(p => `
+  $('catalog').innerHTML = list.length
+
+? list.map(p => `
       <article class="product">
         <div class="product-icon">📦  </div>
         <h3>${safe(p.name)}</h3>
@@ -221,7 +191,8 @@ function cartItems() {
 
 function cartTotal() {
   return cartItems().reduce(
-    (sum, x) => sum + Number(x.product.price) * x.qty, 0
+    (sum, x) => sum + Number(x.product.price) * x.qty,
+    0
   );
 }
 
@@ -238,8 +209,10 @@ function renderCart() {
       <div class="cart-line">
         <div>
           <b>${safe(x.product.name)}</b>
-          <small>${money(x.product.price)} / ${safe(x.product.unit || 'шт.')}
-          · ${money(x.product.price * x.qty)}</small>
+          <small>
+            ${money(x.product.price)} / ${safe(x.product.unit || 'шт.')}
+            · ${money(x.product.price * x.qty)}
+          </small>
         </div>
         <div class="qty">
           <button data-minus="${x.product.id}">−</button>
@@ -266,9 +239,11 @@ async function loadHistory() {
         <b>Заказ №${safe(o.id.slice(0, 8))}</b>
         <span>${new Date(o.created_at).toLocaleString('ru-RU')}</span>
         <span>Статус: ${safe(o.status)}</span>
-        <div>${(o.order_items || []).map(i =>
-          `${safe(i.product_name)} × ${i.quantity}`
-        ).join(' · ')}</div>
+        <div>
+          ${(o.order_items || []).map(i =>
+            `${safe(i.product_name)} × ${i.quantity}`
+          ).join(' · ')}
+        </div>
         <strong>${money(o.total)}</strong>
       </article>
     `).join('')
@@ -277,11 +252,13 @@ async function loadHistory() {
 
 $('login-form').onsubmit = async e => {
   e.preventDefault();
+
   if (loading) return;
   loading = true;
 
   const form = new FormData(e.target);
   const button = e.target.querySelector('[type="submit"]');
+
   button.disabled = true;
   button.textContent = 'Входим…';
 
@@ -307,11 +284,13 @@ $('login-form').onsubmit = async e => {
 
 $('register-form').onsubmit = async e => {
   e.preventDefault();
+
   if (loading) return;
   loading = true;
 
   const form = new FormData(e.target);
   const button = e.target.querySelector('[type="submit"]');
+
   button.disabled = true;
   button.textContent = 'Регистрируем…';
 
@@ -328,10 +307,11 @@ $('register-form').onsubmit = async e => {
       password: form.get('password'),
       options: {
         data: profile
-      }
+
+}
     });
 
-if (error) throw error;
+    if (error) throw error;
 
     if (data.session && data.user) {
       await loadCustomer(data.user);
@@ -353,6 +333,7 @@ if (error) throw error;
 
 $('logout-btn').onclick = async () => {
   const { error } = await supabaseClient.auth.signOut();
+
   if (error) {
     toast(error.message);
     return;
@@ -362,6 +343,7 @@ $('logout-btn').onclick = async () => {
   customer = null;
   currentUser = null;
   products = [];
+
   showAuth('Вы вышли из аккаунта.');
 };
 
@@ -371,6 +353,7 @@ $('catalog').addEventListener('click', e => {
 
   const id = b.dataset.add;
   cart[id] = (cart[id] || 0) + 1;
+
   renderCart();
   toast('Товар добавлен в корзину');
 });
@@ -387,6 +370,7 @@ $('cart-lines').addEventListener('click', e => {
   if (minus) {
     const id = minus.dataset.minus;
     cart[id] = (cart[id] || 0) - 1;
+
     if (cart[id] <= 0) delete cart[id];
   }
 
@@ -402,12 +386,14 @@ $('checkout-form').onsubmit = async e => {
   e.preventDefault();
 
   const items = cartItems();
+
   if (!items.length) {
     toast('Корзина пуста');
     return;
   }
 
   const button = e.target.querySelector('[type="submit"]');
+
   button.disabled = true;
   button.textContent = 'Отправляем…';
 
@@ -436,6 +422,7 @@ $('checkout-form').onsubmit = async e => {
     e.target.reset();
 
     toast('Заказ отправлен! Номер: ' + String(data).slice(0, 8));
+
     await loadHistory();
   } catch (err) {
     console.error(err);
@@ -482,4 +469,7 @@ supabaseClient.auth.onAuthStateChange((event, session) => {
 });
 
 start();
+
+
+
 
