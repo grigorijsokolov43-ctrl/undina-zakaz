@@ -2,7 +2,7 @@ const supabaseClient=window.supabase.createClient(window.UNDINA_SUPABASE_URL,win
 const $=id=>document.getElementById(id);
 const money=n=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(Number(n)||0)+' ₽';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let currentUser=null,store=null,products=[],orders=[];
+let currentUser=null,store=null,products=[],orders=[],clients=[];
 function notice(msg){let el=$('app-notice');if(!el){el=document.createElement('div');el.id='app-notice';el.style='position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#172630;color:white;padding:12px 18px;border-radius:12px;z-index:10000;max-width:90%;box-shadow:0 8px 30px #0004';document.body.appendChild(el)}el.textContent=msg;el.style.display='block';setTimeout(()=>el.style.display='none',3500)}
 function authScreen(message='Войдите, чтобы открыть панель менеджера'){
  document.querySelector('.app-shell').style.display='none';
@@ -29,8 +29,23 @@ async function startManager(user){
  const preview=$('client-preview-link');if(preview){preview.href=link;preview.textContent='Открыть витрину клиента ↗'}
  const {data:p,error:pe}=await supabaseClient.from('products').select('*').eq('store_id',store.id).order('created_at',{ascending:false});
  if(pe){notice('Не удалось загрузить товары: '+pe.message);return}products=p||[];
- await loadOrders();render();
- if(!window.__orderRefresh)window.__orderRefresh=setInterval(async()=>{if(store){await loadOrders();render()}},15000);
+ await loadOrders();await loadCustomers();render();
+ if(!window.__orderRefresh)window.__orderRefresh=setInterval(async()=>{if(store){await loadOrders();await loadCustomers();render()}}},15000);
+}
+async function loadCustomers(){
+ const {data,error}=await supabaseClient
+  .from('customers')
+  .select('id,full_name,phone,organization_name,inn,created_at')
+  .eq('store_id',store.id)
+  .order('created_at',{ascending:false});
+
+ if(error){
+  notice('Не удалось загрузить клиентов: '+error.message);
+  clients=[];
+  return;
+ }
+
+ clients=data||[];
 }
 async function loadOrders(){
  const {data,error}=await supabaseClient.from('orders').select('*, order_items(*)').eq('store_id',store.id).order('created_at',{ascending:false});
@@ -40,8 +55,17 @@ function render(){
  const total=orders.reduce((s,o)=>s+Number(o.total||0),0);
  $('stat-total').textContent=orders.length;$('stat-new').textContent=orders.filter(o=>o.status==='Новый').length;$('stat-sum').textContent=money(total);$('nav-count').textContent=orders.length;
  $('orders-list').innerHTML=orders.length?orders.map(o=>{const items=o.order_items||[];const date=new Date(o.created_at).toLocaleString('ru-RU');return `<article class="order-card"><div class="order-top"><div><div class="order-name">${esc(o.customer_name)}</div><div class="muted">Заказ №${esc(o.id.slice(0,8))} · ${date}</div><div class="muted">${esc(o.customer_phone)}</div></div><span class="status">${esc(o.status)}</span></div><div class="muted">${items.map(i=>esc(i.product_name)+' × '+i.quantity).join(' · ')}</div><div class="order-meta"><b>${money(o.total)}</b><div style="display:flex;gap:8px;flex-wrap:wrap"><select data-status-id="${o.id}" aria-label="Статус заказа" style="max-width:150px;padding:8px;border-radius:8px"><option ${o.status==='Новый'?'selected':''}>Новый</option><option ${o.status==='В работе'?'selected':''}>В работе</option><option ${o.status==='Выполнен'?'selected':''}>Выполнен</option><option ${o.status==='Отменён'?'selected':''}>Отменён</option></select><button class="secondary" onclick="copyOrder('${o.id}')">Копировать для MAX</button></div></div></article>`}).join(''):'<div class="empty"><b>Пока заказов нет</b>Когда клиент оформит заказ по твоей ссылке, он появится здесь.</div>';
- const clients=[...new Map(orders.map(o=>[o.customer_phone,{name:o.customer_name,phone:o.customer_phone,count:orders.filter(x=>x.customer_phone===o.customer_phone).length}])).values()];
- $('clients-list').innerHTML=clients.length?clients.map(c=>`<div class="simple-card"><div><b>${esc(c.name)}</b><div class="muted">${esc(c.phone)}</div></div><span class="muted">${c.count} заказов</span></div>`).join(''):'<div class="empty"><b>Клиентов пока нет</b>Они появятся после первых заказов.</div>';
+$('clients-list').innerHTML=clients.length?clients.map(c=>{
+ const count=orders.filter(o=>o.customer_phone===c.phone).length;
+ return `<div class="simple-card">
+  <div>
+   <b>${esc(c.organization_name||'Организация не указана')}</b>
+   <div>${esc(c.full_name)}</div>
+   <div class="muted">${esc(c.phone)}${c.inn?' · ИНН '+esc(c.inn):''}</div>
+  </div>
+  <span class="muted">${count} заказов</span>
+ </div>`;
+}).join(''):'<div class="empty"><b>Клиентов пока нет</b>Они появятся после регистрации покупателей.</div>';
  $('products-list').innerHTML=products.length?products.map(p=>`<article class="product-card"><strong>${esc(p.name)}</strong><div class="muted">${esc(p.unit||'шт.')}</div><div class="price">${money(p.price)}</div><button class="secondary" data-delete-product="${p.id}" style="margin-top:10px">Удалить</button></article>`).join(''):'<div class="empty"><b>Каталог пуст</b>Добавь товары, чтобы клиенты могли оформлять заявки.</div>';
 }
 function switchView(name){document.querySelectorAll('.view').forEach(v=>v.classList.add('hidden'));$('view-'+name).classList.remove('hidden');document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===name));$('page-title').textContent={orders:'Входящие заказы',clients:'Клиенты',products:'Каталог товаров'}[name];$('header-action').classList.toggle('hidden',name!=='orders')}
