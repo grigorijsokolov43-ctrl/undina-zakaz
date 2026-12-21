@@ -99,6 +99,11 @@ function field(name,label,placeholder='',type='text'){return `<div class="field"
 async function addProduct(){openModal('Новый товар',field('name','Название товара','Например, Филе цыплёнка')+field('unit','Единица измерения','кг')+field('price','Цена за единицу','0','number'),async f=>{const price=Number(f.get('price'));if(!Number.isFinite(price)||price<0)throw new Error('Проверь цену товара');const {data,error}=await supabaseClient.from('products').insert({store_id:store.id,name:f.get('name').trim(),unit:f.get('unit').trim()||'шт.',price,is_active:true}).select().single();if(error)throw error;products.unshift(data);render()})}
 $('modal-close').onclick=$('modal-cancel').onclick=()=>modal.close();
 $('header-action').onclick=()=>notice('Заказы оформляются клиентами через твою витрину.');
+$('clients-list').addEventListener('click',e=>{
+ const card=e.target.closest('[data-client-id]');
+ if(!card)return;
+ openClient(card.dataset.clientId);
+});
 $('add-client').onclick=()=>notice('Клиенты автоматически появятся после первого заказа.');
 $('add-product').onclick=addProduct;
 $('products-list').addEventListener('click',async e=>{const b=e.target.closest('[data-delete-product]');if(!b)return;if(!confirm('Удалить товар из каталога?'))return;const {error}=await supabaseClient.from('products').delete().eq('id',b.dataset.deleteProduct).eq('store_id',store.id);if(error){notice(error.message);return}products=products.filter(p=>p.id!==b.dataset.deleteProduct);render()});
