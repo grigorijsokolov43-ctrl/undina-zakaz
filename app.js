@@ -57,7 +57,7 @@ function render(){
  $('orders-list').innerHTML=orders.length?orders.map(o=>{const items=o.order_items||[];const date=new Date(o.created_at).toLocaleString('ru-RU');return `<article class="order-card"><div class="order-top"><div><div class="order-name">${esc(o.customer_name)}</div><div class="muted">Заказ №${esc(o.id.slice(0,8))} · ${date}</div><div class="muted">${esc(o.customer_phone)}</div></div><span class="status">${esc(o.status)}</span></div><div class="muted">${items.map(i=>esc(i.product_name)+' × '+i.quantity).join(' · ')}</div><div class="order-meta"><b>${money(o.total)}</b><div style="display:flex;gap:8px;flex-wrap:wrap"><select data-status-id="${o.id}" aria-label="Статус заказа" style="max-width:150px;padding:8px;border-radius:8px"><option ${o.status==='Новый'?'selected':''}>Новый</option><option ${o.status==='В работе'?'selected':''}>В работе</option><option ${o.status==='Выполнен'?'selected':''}>Выполнен</option><option ${o.status==='Отменён'?'selected':''}>Отменён</option></select><button class="secondary" onclick="copyOrder('${o.id}')">Копировать для MAX</button></div></div></article>`}).join(''):'<div class="empty"><b>Пока заказов нет</b>Когда клиент оформит заказ по твоей ссылке, он появится здесь.</div>';
 $('clients-list').innerHTML=clients.length?clients.map(c=>{
  const count=orders.filter(o=>o.customer_phone===c.phone).length;
- return `<div class="simple-card">
+return `<div class="simple-card" data-client-id="${c.id}" style="cursor:pointer">
   <div>
    <b>${esc(c.organization_name||'Организация не указана')}</b>
    <div>${esc(c.full_name)}</div>
