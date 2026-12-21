@@ -30,7 +30,7 @@ async function startManager(user){
  const {data:p,error:pe}=await supabaseClient.from('products').select('*').eq('store_id',store.id).order('created_at',{ascending:false});
  if(pe){notice('Не удалось загрузить товары: '+pe.message);return}products=p||[];
  await loadOrders();await loadCustomers();render();
- if(!window.__orderRefresh)window.__orderRefresh=setInterval(async()=>{if(store){await loadOrders();await loadCustomers();render()}}},15000);
+ if(!window.__orderRefresh)window.__orderRefresh=setInterval(async()=>{if(store){await loadOrders();await loadCustomers();render()}},15000);
 }
 async function loadCustomers(){
  const {data,error}=await supabaseClient
