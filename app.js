@@ -51,6 +51,29 @@ async function loadOrders(){
  const {data,error}=await supabaseClient.from('orders').select('*, order_items(*)').eq('store_id',store.id).order('created_at',{ascending:false});
  if(error){notice('Не удалось загрузить заказы: '+error.message);return}orders=data||[];
 }
+function openClient(id){
+ const c=clients.find(x=>x.id===id);
+ if(!c)return;
+ const history=orders.filter(o=>o.customer_phone===c.phone);
+ const html=`
+ <div style="padding:10px">
+  <h2>${esc(c.organization_name||'Организация не указана')}</h2>
+  <p><b>Контактное лицо:</b> ${esc(c.full_name)}</p>
+  <p><b>Телефон:</b> ${esc(c.phone)}</p>
+  <p><b>ИНН:</b> ${esc(c.inn||'Не указан')}</p>
+  <hr>
+  <h3>История заказов (${history.length})</h3>
+  ${history.length?history.map(o=>`
+   <div class="simple-card" style="margin:10px 0">
+    <b>Заказ №${esc(o.id.slice(0,8))}</b>
+    <div>${new Date(o.created_at).toLocaleString('ru-RU')}</div>
+    <div>${esc(o.status)}</div>
+    <div>${money(o.total)}</div>
+   </div>
+  `).join(''):'<p>Заказов пока нет</p>'}
+ </div>`;
+ openModal('Карточка клиента',html,async()=>{});
+}
 function render(){
  const total=orders.reduce((s,o)=>s+Number(o.total||0),0);
  $('stat-total').textContent=orders.length;$('stat-new').textContent=orders.filter(o=>o.status==='Новый').length;$('stat-sum').textContent=money(total);$('nav-count').textContent=orders.length;
