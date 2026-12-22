@@ -111,3 +111,10 @@
     font-size:11px;
   }
 }
+
+
+.category-filter-wrap{display:grid;gap:6px;min-width:170px;color:#a9b8be;font-size:10px}
+.category-filter{width:100%;border:1px solid #354953;background:#111f27;border-radius:11px;color:#eef3f5;padding:12px;outline:none}
+.category-filter:focus{border-color:#d2b477}
+.catalog-head{flex-wrap:wrap}
+@media(max-width:600px){.category-filter-wrap{width:100%}.category-filter{padding:11px}}
