@@ -447,30 +447,47 @@ $('checkout-form').onsubmit = async e => {
   }
 };
 
-function startPreview() {
+async function startPreview() {
   let data;
   try { data = JSON.parse(sessionStorage.getItem('undina_preview_data') || 'null'); }
   catch { data = null; }
+
   if (!data || !data.store || !Array.isArray(data.products)) {
-    showAuth('Предпросмотр не найден. Открой его кнопкой из панели менеджера.');
-    return;
+    if (!storeSlug) {
+      showAuth('В ссылке не указан магазин.');
+      return;
+    }
+    $('auth-message').textContent = 'Загружаем демонстрационный каталог…';
+    const { data: publicCatalog, error } = await supabaseClient.rpc(
+      'get_public_store_catalog',
+      { p_store_slug: storeSlug }
+    );
+    if (error || !publicCatalog || !publicCatalog.store) {
+      showAuth(error?.message || 'Не удалось загрузить публичный каталог.');
+      return;
+    }
+    data = publicCatalog;
   }
+
   store = data.store;
-  products = data.products;
+  products = Array.isArray(data.products) ? data.products : [];
   categories = Array.isArray(data.categories) ? data.categories : [];
-  customer = { full_name: 'Тестовый покупатель', organization_name: 'Демонстрационный просмотр', phone: 'Тестовый режим' };
+  customer = { full_name: 'Гостевой просмотр', organization_name: 'Демонстрационный режим', phone: 'Без авторизации' };
   currentUser = null;
   showStorefront();
-  $('account-name').textContent = 'Предпросмотр';
+  $('account-name').textContent = 'Гостевой просмотр';
+  $('profile-name').textContent = 'Гостевой просмотр';
+  $('profile-organization').textContent = 'Демонстрационный режим';
+  $('profile-phone').textContent = 'Без авторизации';
   $('logout-btn').hidden = true;
-  $('welcome-text').textContent = 'Так каталог выглядит глазами покупателя. Это демонстрационный режим.';
-  $('order-history').innerHTML = '<div class="empty"><b>Демо-режим</b>История заказов доступна только авторизованным клиентам.</div>';
-  $('checkout-form').onsubmit = e => { e.preventDefault(); toast('В демо-режиме заказ не отправляется.'); };
+  $('welcome-text').textContent = 'Так каталог выглядит глазами покупателя. Заказы и личный кабинет доступны после входа.';
+  $('order-history').innerHTML = '<div class="empty"><b>Гостевой просмотр</b>История заказов доступна только авторизованным клиентам.</div>';
+  $('checkout-form').onsubmit = e => { e.preventDefault(); toast('Чтобы оформить заказ, войдите или зарегистрируйтесь.'); };
   const submit = $('checkout-form').querySelector('[type="submit"]');
   submit.disabled = true;
-  submit.textContent = 'Заказ недоступен в демо';
-  $('checkout-form').querySelector('.notice').textContent = 'Корзину можно проверить, но отправка заказов отключена.';
-  $('storefront').insertAdjacentHTML('afterbegin', '<div style="margin:0 0 18px;padding:13px 16px;border:1px solid #bda16e;border-radius:12px;background:#bda16e18;color:inherit;font-size:13px">◉ <b>Режим предпросмотра</b> · цены обычные, персональные цены не загружены. Заказы не отправляются.</div>');
+  submit.textContent = 'Войдите для заказа';
+  $('checkout-form').querySelector('.notice').textContent = 'В гостевом режиме можно посмотреть каталог и собрать корзину. Для отправки заказа потребуется аккаунт.';
+  $('storefront').insertAdjacentHTML('afterbegin', '<div class="guest-preview-banner" style="margin:0 0 18px;padding:13px 16px;border:1px solid #bda16e;border-radius:12px;background:#bda16e18;color:inherit;font-size:13px">◉ <b>Гостевой просмотр</b> · показаны обычные цены, персональные скидки не применены. Для заказа потребуется авторизация.</div>');
   renderCategoryFilter();
   renderCatalog();
   renderCart();
