@@ -32,12 +32,11 @@ jobs:
           ref: crm-development
           path: preview-source
 
-      - name: Assemble safe preview
+      - name: Assemble CRM preview at site root
         run: |
-          mkdir -p preview
-          cp preview-source/crm.html preview/crm.html
-          cp preview-source/crm.css preview/crm.css
-          cp preview-source/crm.js preview/crm.js
+          cp preview-source/crm.html ./crm.html
+          cp preview-source/crm.css ./crm.css
+          cp preview-source/crm.js ./crm.js
           rm -rf preview-source
 
       - name: Configure GitHub Pages
