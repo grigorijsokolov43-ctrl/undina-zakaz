@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101714">
+  <title>Undina CRM — рабочее пространство</title>
+  <link rel="stylesheet" href="crm.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="crm.html"><span class="brand-mark">U</span><span><b>UNDINA</b><small>CRM WORKSPACE</small></span></a>
+      <div class="workspace-label">РАБОЧЕЕ ПРОСТРАНСТВО</div>
+      <nav class="nav">
+        <button class="nav-item active" data-view="overview"><span>◫</span> Обзор</button>
+        <button class="nav-item" data-view="clients"><span>♙</span> Клиенты <i>24</i></button>
+        <button class="nav-item" data-view="orders"><span>▤</span> Заказы <i>8</i></button>
+        <button class="nav-item" data-view="tasks"><span>✓</span> Мои задачи <i class="nav-alert">5</i></button>
+        <button class="nav-item" data-view="analytics"><span>▥</span> Аналитика</button>
+        <button class="nav-item" data-view="ai"><span>✳</span> Ундина AI <em>NEW</em></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="demo-note"><span class="pulse"></span><div><b>Демо-режим</b><small>Тестовые данные, не база компании</small></div></div>
+        <a class="back-link" href="../">← Вернуться в старую Undina</a>
+        <div class="user-mini"><div class="avatar">ГС</div><div><b>Григорий Соколов</b><small>Сотрудник отдела продаж</small></div><span>•••</span></div>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar"><button class="mobile-menu" id="mobileMenu">☰</button><div class="crumb">Undina <span>/</span> <b id="crumbName">Обзор</b></div><div class="top-actions"><span class="today" id="today"></span><button class="icon-btn" title="Уведомления">♧<i></i></button><div class="avatar small">ГС</div></div></header>
+      <div class="content">
+        <section class="view active" id="view-overview">
+          <div class="page-heading"><div><div class="eyebrow">СРЕДА ПРОДАЖ</div><h1>Доброе утро, Григорий</h1><p>Вот что происходит в отделе продаж сегодня.</p></div><button class="primary-btn" data-action="new-order">＋ Новый заказ</button></div>
+          <div class="stat-grid">
+            <article class="stat-card"><div class="stat-top"><span>Оборот за месяц</span><span class="stat-icon green">₽</span></div><strong>1 284 600 ₽</strong><small class="positive">↗ 12,8% <span>к прошлому месяцу</span></small><div class="spark"><i style="height:25%"></i><i style="height:38%"></i><i style="height:31%"></i><i style="height:55%"></i><i style="height:47%"></i><i style="height:72%"></i><i style="height:62%"></i><i style="height:88%"></i><i style="height:75%"></i><i style="height:100%"></i></div></article>
+            <article class="stat-card"><div class="stat-top"><span>Заказы</span><span class="stat-icon blue">▤</span></div><strong>186</strong><small class="positive">↗ 8,4% <span>к прошлому месяцу</span></small><div class="stat-foot"><span>В работе</span><b>8</b></div></article>
+            <article class="stat-card"><div class="stat-top"><span>Активные клиенты</span><span class="stat-icon violet">♙</span></div><strong>24</strong><small class="positive">↗ 3 новых <span>за этот месяц</span></small><div class="stat-foot"><span>Без заказа 14+ дней</span><b class="warning-text">4</b></div></article>
+            <article class="stat-card"><div class="stat-top"><span>Средний чек</span><span class="stat-icon amber">◉</span></div><strong>6 906 ₽</strong><small class="positive">↗ 4,1% <span>к прошлому месяцу</span></small><div class="stat-foot"><span>Повторные заказы</span><b>78%</b></div></article>
+          </div>
+          <div class="dashboard-grid">
+            <article class="panel revenue-panel"><div class="panel-head"><div><h2>Динамика продаж</h2><p>Оборот по неделям</p></div><select aria-label="Период"><option>Последние 30 дней</option><option>Последние 7 дней</option></select></div><div class="chart-legend"><span><i></i> Оборот, ₽</span><b>1,28 млн ₽</b></div><div class="bar-chart"><div class="y-labels"><span>400к</span><span>300к</span><span>200к</span><span>100к</span><span>0</span></div><div class="bars"><div class="bar-col"><i style="height:43%"></i><small>1 нед.</small></div><div class="bar-col"><i style="height:62%"></i><small>2 нед.</small></div><div class="bar-col"><i style="height:53%"></i><small>3 нед.</small></div><div class="bar-col"><i style="height:88%"></i><small>4 нед.</small></div></div></div></article>
+            <article class="panel tasks-panel"><div class="panel-head"><div><h2>Задачи на сегодня</h2><p>Не дай клиентам забыть о себе</p></div><button class="text-btn" data-view-link="tasks">Все задачи →</button></div><div class="task-list compact"><label class="task-row"><input type="checkbox"><span class="task-check"></span><span class="task-copy"><b>Позвонить в «Гастроном №1»</b><small>Уточнить заказ на пятницу</small></span><time>10:30</time></label><label class="task-row"><input type="checkbox"><span class="task-check"></span><span class="task-copy"><b>Напомнить «Брассери»</b><small>Согласовать индивидуальные цены</small></span><time>12:00</time></label><label class="task-row"><input type="checkbox"><span class="task-check"></span><span class="task-copy"><b>Заехать в «Волга кейтеринг»</b><small>Презентация новинок</small></span><time>15:00</time></label></div><button class="outline-btn full" data-action="new-task">＋ Добавить задачу</button></article>
+          </div>
+          <article class="panel orders-panel"><div class="panel-head"><div><h2>Последние заказы</h2><p>Общая очередь отдела продаж</p></div><button class="text-btn" data-view-link="orders">Все заказы →</button></div><div class="table-wrap"><table><thead><tr><th>НОМЕР</th><th>КЛИЕНТ</th><th>ОТВЕТСТВЕННЫЙ</th><th>СУММА</th><th>СТАТУС</th></tr></thead><tbody id="recentOrders"></tbody></table></div></article>
+        </section>
+        <section class="view" id="view-clients">
+          <div class="page-heading"><div><div class="eyebrow">КЛИЕНТСКАЯ БАЗА</div><h1>Клиенты</h1><p>Единая база организаций и история отношений.</p></div><button class="primary-btn" data-action="new-client">＋ Добавить клиента</button></div>
+          <div class="toolbar"><div class="searchbox">⌕ <input id="clientSearch" placeholder="Поиск по названию, телефону или ИНН"></div><select id="clientFilter"><option value="all">Все клиенты</option><option value="active">Активные</option><option value="attention">Требуют внимания</option><option value="new">Новые</option></select><span class="muted-count">24 клиента</span></div>
+          <article class="panel"><div class="table-wrap"><table><thead><tr><th>ОРГАНИЗАЦИЯ</th><th>КОНТАКТ</th><th>ОТВЕТСТВЕННЫЙ</th><th>ПОСЛЕДНИЙ ЗАКАЗ</th><th>ОБОРОТ / МЕС.</th><th>СТАТУС</th></tr></thead><tbody id="clientsTable"></tbody></table></div></article>
+        </section>
+        <section class="view" id="view-orders">
+          <div class="page-heading"><div><div class="eyebrow">УПРАВЛЕНИЕ ПРОДАЖАМИ</div><h1>Заказы</h1><p>Единая очередь заказов с фильтрами по сотрудникам.</p></div><button class="primary-btn" data-action="new-order">＋ Новый заказ</button></div>
+          <div class="toolbar"><div class="searchbox">⌕ <input id="orderSearch" placeholder="Найти заказ или клиента"></div><select id="orderFilter"><option value="all">Все статусы</option><option>Новый</option><option>Подтверждён</option><option>Собирается</option><option>Отгружен</option></select><select><option>Все сотрудники</option><option>Григорий Соколов</option><option>Анна Петрова</option></select></div>
+          <article class="panel"><div class="table-wrap"><table><thead><tr><th>НОМЕР</th><th>КЛИЕНТ</th><th>ДАТА</th><th>СОТРУДНИК</th><th>СУММА</th><th>СТАТУС</th></tr></thead><tbody id="ordersTable"></tbody></table></div></article>
+        </section>
+        <section class="view" id="view-tasks">
+          <div class="page-heading"><div><div class="eyebrow">ПЛАНИРОВАНИЕ</div><h1>Мои задачи</h1><p>Контакты, встречи и напоминания в одном месте.</p></div><button class="primary-btn" data-action="new-task">＋ Новая задача</button></div>
+          <div class="task-summary"><div><b>5</b><span>На сегодня</span></div><div><b>12</b><span>На неделе</span></div><div><b>3</b><span>Просрочено</span></div></div>
+          <article class="panel"><div class="panel-head"><div><h2>Сегодня, 23 декабря</h2><p>Запланированные действия</p></div></div><div class="task-list" id="fullTaskList"></div></article>
+        </section>
+        <section class="view" id="view-analytics">
+          <div class="page-heading"><div><div class="eyebrow">ЦИФРЫ И РЕЗУЛЬТАТЫ</div><h1>Аналитика</h1><p>Показатели отдела и эффективность сотрудников.</p></div><select class="period-select"><option>Декабрь 2026</option><option>Ноябрь 2026</option></select></div>
+          <div class="stat-grid"><article class="stat-card"><span>Выручка</span><strong>1 284 600 ₽</strong><small class="positive">+12,8% к ноябрю</small></article><article class="stat-card"><span>Заказы</span><strong>186</strong><small class="positive">+8,4% к ноябрю</small></article><article class="stat-card"><span>Новые клиенты</span><strong>3</strong><small class="positive">+1 к ноябрю</small></article><article class="stat-card"><span>Средний чек</span><strong>6 906 ₽</strong><small class="positive">+4,1% к ноябрю</small></article></div>
+          <div class="dashboard-grid"><article class="panel"><div class="panel-head"><div><h2>Результаты сотрудников</h2><p>Оборот за декабрь</p></div></div><div class="employee-stats"><div><span class="avatar">ГС</span><div class="emp-info"><b>Григорий Соколов</b><small>92 заказа · 14 клиентов</small><div class="progress"><i style="width:82%"></i></div></div><strong>684 200 ₽</strong></div><div><span class="avatar blue-avatar">АП</span><div class="emp-info"><b>Анна Петрова</b><small>94 заказа · 10 клиентов</small><div class="progress"><i style="width:72%"></i></div></div><strong>600 400 ₽</strong></div></div></article><article class="panel"><div class="panel-head"><div><h2>Клиентская активность</h2><p>Состояние базы</p></div></div><div class="activity-ring"><div class="ring"><b>24</b><small>клиента</small></div><div class="ring-legend"><span><i class="dot green-dot"></i>Активные <b>17</b></span><span><i class="dot yellow-dot"></i>Нужен контакт <b>4</b></span><span><i class="dot gray-dot"></i>Новые <b>3</b></span></div></div></article></div>
+        </section>
+        <section class="view" id="view-ai">
+          <div class="page-heading"><div><div class="eyebrow">ИНТЕЛЛЕКТУАЛЬНЫЙ ПОМОЩНИК</div><h1>Ундина AI <span class="ai-chip">BETA</span></h1><p>Помогает находить возможности в продажах и не терять клиентов.</p></div><div class="ai-status"><i></i> Демонстрационный режим</div></div>
+          <div class="ai-layout"><article class="panel ai-chat"><div class="chat-head"><div class="ai-orb">✳</div><div><b>Ундина AI</b><small>Помощник отдела продаж</small></div><span class="online-label">● В сети</span></div><div class="chat-messages" id="chatMessages"><div class="message assistant"><div class="message-avatar">✳</div><div><small>Ундина AI · только что</small><p>Привет! Я уже посмотрел демонстрационные показатели отдела. Могу подсказать, кому позвонить, какие клиенты просели и что происходит с продажами.</p></div></div><div class="suggestions"><button data-prompt="Какие клиенты требуют внимания?">Кому пора позвонить?</button><button data-prompt="Проанализируй продажи за месяц">Анализ продаж</button><button data-prompt="Дай план действий на сегодня">План на сегодня</button></div></div><form class="chat-compose" id="chatForm"><input id="chatInput" placeholder="Спроси Ундину о продажах..." autocomplete="off"><button class="send-btn" aria-label="Отправить">↑</button></form><div class="chat-disclaimer">Демо-ответы сформированы по тестовым данным. Подключение настоящей языковой модели ещё не выполнено.</div></article>
+          <aside class="ai-side"><article class="panel"><div class="panel-head"><div><h2>На что обратить внимание</h2><p>Примеры сигналов CRM</p></div></div><div class="insight"><span class="insight-icon orange">!</span><div><b>4 клиента без заказа</b><p>Более 14 дней. Есть риск потери регулярности.</p></div></div><div class="insight"><span class="insight-icon green">↗</span><div><b>Продажи растут</b><p>Оборот выше прошлого месяца на 12,8%.</p></div></div><div class="insight"><span class="insight-icon blue">✳</span><div><b>3 новых клиента</b><p>Проверь, состоялся ли второй заказ.</p></div></div></article><article class="panel"><h2>Примеры запросов</h2><div class="prompt-list"><button data-prompt="Составь приоритетный список клиентов для звонка">Список клиентов для звонка <span>→</span></button><button data-prompt="Какие товары стоит предложить клиентам?">Что предложить клиентам <span>→</span></button><button data-prompt="Сравни результаты сотрудников">Сравнить сотрудников <span>→</span></button></div></article></aside></div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="crm.js"></script>
+</body>
+</html>
