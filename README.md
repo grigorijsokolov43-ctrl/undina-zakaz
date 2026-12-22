@@ -32,6 +32,7 @@
 - Supabase RPC `get_store_catalog`, `register_customer`, `place_order`, `get_store_info`.
 
 ## Публикация
+- Главная ссылка открывает новую CRM (`crm.html`). Предыдущая панель сохранена отдельно в `legacy.html` как резервная версия.
 Сайт публикуется GitHub Actions workflow `.github/workflows/deploy-pages.yml` из ветки `main`.
 
 ## Важные ограничения
