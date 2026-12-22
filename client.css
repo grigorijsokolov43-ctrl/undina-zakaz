@@ -142,7 +142,7 @@
 .history-section { animation-delay: .18s; }
 .product,
 .history-card {
-  animation: undina-rise-in .42s cubic-bezier(.2,.75,.25,1) both;
+  animation: undina-rise-in .42s cubic-bezier(.2,.75,.25,1) backwards;
   transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
 }
 .product:hover,
@@ -205,4 +205,40 @@ input:focus, textarea:focus, select:focus {
     animation-iteration-count: 1 !important;
     transition-duration: .01ms !important;
   }
+}
+
+
+/* Motion polish: staggered cards and short, event-driven feedback. */
+@keyframes undina-cart-bump {
+  0% { transform: translateX(-50%) scale(1); }
+  38% { transform: translateX(-50%) scale(1.045); }
+  72% { transform: translateX(-50%) scale(.985); }
+  100% { transform: translateX(-50%) scale(1); }
+}
+@keyframes undina-added-pop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.07); }
+  100% { transform: scale(1); }
+}
+@keyframes undina-dialog-in {
+  from { opacity: 0; transform: translateY(22px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes undina-backdrop-in {
+  from { background: #0000; backdrop-filter: blur(0); }
+  to { background: #000b; backdrop-filter: blur(4px); }
+}
+.product:nth-child(1) { animation-delay: .02s; }
+.product:nth-child(2) { animation-delay: .055s; }
+.product:nth-child(3) { animation-delay: .09s; }
+.product:nth-child(4) { animation-delay: .125s; }
+.product:nth-child(5) { animation-delay: .16s; }
+.product:nth-child(6) { animation-delay: .195s; }
+.product:nth-child(n+7) { animation-delay: .02s; }
+.cart-fab.is-bumping { animation: undina-cart-bump .38s cubic-bezier(.2,.75,.25,1); }
+.add-btn.is-added { animation: undina-added-pop .28s ease; }
+dialog[open] { animation: undina-dialog-in .26s cubic-bezier(.2,.75,.25,1) both; }
+dialog[open]::backdrop { animation: undina-backdrop-in .22s ease both; }
+@media (prefers-reduced-motion: reduce) {
+  .cart-fab.is-bumping, .add-btn.is-added { animation: none !important; }
 }
