@@ -365,6 +365,8 @@ $('catalog').addEventListener('click', e => {
   cart[id] = (cart[id] || 0) + 1;
 
   renderCart();
+  replay($('open-cart'), 'is-bumping');
+  replay(b, 'is-added');
   toast('Товар добавлен в корзину');
 });
 
@@ -385,6 +387,7 @@ $('cart-lines').addEventListener('click', e => {
   }
 
   renderCart();
+  if (plus || minus) replay($('open-cart'), 'is-bumping');
 });
 
 $('search').addEventListener('input', renderCatalog);
