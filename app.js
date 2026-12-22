@@ -44,7 +44,7 @@ async function copyText(value,msg){try{await navigator.clipboard.writeText(value
 function openClient(id){
  let c=clients.find(x=>x.id===id);if(!c)return;
  let history=orders.filter(o=>o.customer_id===id||o.customer_phone===c.phone);
- let url=location.origin+location.pathname.replace(/index\.html$/,'')+'client.html?store='+encodeURIComponent(store.slug);
+ let url=location.origin+location.pathname.replace(/(?:index|legacy)\\.html$/, '')+'client.html?store='+encodeURIComponent(store.slug);
  let html='<div class="client-profile"><h3>'+esc(c.organization_name)+'</h3><p>'+esc(c.full_name)+'</p><p>'+esc(c.phone)+' · ИНН: '+esc(c.inn||'не указан')+'</p><button type="button" class="secondary" id="copy-invite">Копировать ссылку для клиента</button></div><h3>Индивидуальные цены</h3><div id="client-price-list" class="price-list">Загружаем цены…</div><div class="price-editor"><div class="field"><label>Товар</label><select id="price-product">'+products.filter(p=>p.is_active).map(p=>'<option value="'+p.id+'">'+esc(p.name)+' · обычная '+money(p.price)+'</option>').join('')+'</select></div>'+field('custom_price','Персональная цена',0,'number')+'<button type="button" class="primary" id="save-customer-price">Сохранить цену</button></div><h3>История заказов ('+history.length+')</h3><div class="client-history">'+(history.map(o=>'<div class="history-row"><b>№'+esc(o.id.slice(0,8))+'</b><span>'+new Date(o.created_at).toLocaleDateString('ru-RU')+'</span><span>'+esc(o.status)+'</span><strong>'+money(o.total)+'</strong></div>').join('')||'<p class="muted">Заказов пока нет</p>')+'</div>';
  openModal('Карточка клиента',html,async()=>{});
  modal.querySelector('.modal-actions button[type=submit]').hidden=true;
@@ -65,7 +65,7 @@ $('orders-list').addEventListener('change',async e=>{let s=e.target.closest('[da
 $('orders-list').addEventListener('click',e=>{let b=e.target.closest('[data-copy-order]');if(b){let o=orders.find(x=>x.id===b.dataset.copyOrder);if(o)copyText(orderText(o),'Заказ скопирован для MAX')}});
 $('order-search').addEventListener('input',e=>{orderQuery=e.target.value.trim().toLowerCase();renderOrders()});
 $('order-filter').addEventListener('change',e=>{orderFilter=e.target.value;renderOrders()});
-$('copy-store-link').onclick=()=>copyText(location.origin+location.pathname.replace(/index\.html$/,'')+'client.html?store='+encodeURIComponent(store.slug),'Ссылка на витрину скопирована');
+$('copy-store-link').onclick=()=>copyText(location.origin+location.pathname.replace(/(?:index|legacy)\\.html$/, '')+'client.html?store='+encodeURIComponent(store.slug),'Ссылка на витрину скопирована');
 $('open-client-preview').onclick=()=>{
  if(!store){notice('Магазин ещё не загружен');return}
  const previewData={store:{name:store.name,slug:store.slug},products:products.filter(p=>p.is_active).map(p=>({id:p.id,name:p.name,description:p.description,unit:p.unit,price:p.price,category_id:p.category_id,is_active:p.is_active})),categories:categories.map(c=>({id:c.id,name:c.name}))};
