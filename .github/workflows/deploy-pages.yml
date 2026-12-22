@@ -2,7 +2,7 @@ name: Publish Undina Zakaz
 
 on:
   push:
-    branches: ["main"]
+    branches: ["main", "crm-development"]
   workflow_dispatch:
 
 permissions:
@@ -21,14 +21,33 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Download source
+      - name: Checkout production site
         uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Checkout CRM preview
+        uses: actions/checkout@v4
+        with:
+          ref: crm-development
+          path: preview-source
+
+      - name: Assemble safe preview
+        run: |
+          mkdir -p preview
+          cp preview-source/crm.html preview/crm.html
+          cp preview-source/crm.css preview/crm.css
+          cp preview-source/crm.js preview/crm.js
+          rm -rf preview-source
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
+
       - name: Upload website
         uses: actions/upload-pages-artifact@v3
         with:
           path: "."
+
       - name: Publish website
         id: deployment
         uses: actions/deploy-pages@v4
