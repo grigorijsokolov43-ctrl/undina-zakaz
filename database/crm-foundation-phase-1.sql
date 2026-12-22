@@ -220,7 +220,7 @@ create table if not exists public.sales_tasks (
   completed_at timestamptz,
   constraint sales_tasks_customer_fk
     foreign key (store_id, customer_id)
-    references public.customers(store_id, id) on delete set null
+    references public.customers(store_id, id) on delete cascade
 );
 
 create index if not exists idx_sales_tasks_assignee_due
