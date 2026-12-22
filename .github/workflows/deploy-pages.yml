@@ -1,9 +1,8 @@
 name: Publish Undina Zakaz
-# Rebuild CRM preview from crm-development without replacing the legacy storefront or manager app
 
 on:
   push:
-    branches: ["main", "crm-development"]
+    branches: ["main"]
   workflow_dispatch:
 
 permissions:
@@ -26,19 +25,6 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: main
-
-      - name: Checkout CRM preview
-        uses: actions/checkout@v4
-        with:
-          ref: crm-development
-          path: preview-source
-
-      - name: Assemble CRM preview at site root
-        run: |
-          cp preview-source/crm.html ./crm.html
-          cp preview-source/crm.css ./crm.css
-          cp preview-source/crm.js ./crm.js
-          rm -rf preview-source
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
