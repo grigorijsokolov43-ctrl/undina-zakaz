@@ -46,7 +46,7 @@ function showStorefront() {
   $('auth-screen').hidden = true;
   $('storefront').hidden = false;
   $('open-cart').hidden = false;
-  $('account-header').hidden = false;
+  $('account-header').hidden = !currentUser;
 
   $('account-name').textContent = customer.full_name;
   $('profile-name').textContent = customer.full_name;
@@ -452,19 +452,23 @@ async function startPreview() {
   try { data = JSON.parse(sessionStorage.getItem('undina_preview_data') || 'null'); }
   catch { data = null; }
 
-  if (!data || !data.store || !Array.isArray(data.products)) {
+  const cachedPreviewIsValid = data && data.store && Array.isArray(data.products) &&
+    (!storeSlug || !data.store.slug || data.store.slug === storeSlug);
+
+  if (!cachedPreviewIsValid) {
     if (!storeSlug) {
-      showAuth('В ссылке не указан магазин.');
-      return;
+      throw new Error('В ссылке не указан магазин. Открой предпросмотр из CRM или используй ссылку магазина.');
     }
-    $('auth-message').textContent = 'Загружаем демонстрационный каталог…';
+    $('auth-message').textContent = 'Загружаем каталог магазина…';
     const { data: publicCatalog, error } = await supabaseClient.rpc(
       'get_public_store_catalog',
       { p_store_slug: storeSlug }
     );
-    if (error || !publicCatalog || !publicCatalog.store) {
-      showAuth(error?.message || 'Не удалось загрузить публичный каталог.');
-      return;
+    if (error) {
+      throw new Error('Не удалось загрузить каталог: ' + error.message);
+    }
+    if (!publicCatalog || !publicCatalog.store) {
+      throw new Error('Магазин не найден или публичный каталог пока недоступен.');
     }
     data = publicCatalog;
   }
@@ -480,6 +484,8 @@ async function startPreview() {
   $('profile-organization').textContent = 'Демонстрационный режим';
   $('profile-phone').textContent = 'Без авторизации';
   $('logout-btn').hidden = true;
+  const accountLabel = $('storefront').querySelector('.account-card .eyebrow');
+  if (accountLabel) accountLabel.textContent = 'РЕЖИМ ПРОСМОТРА';
   $('welcome-text').textContent = 'Так каталог выглядит глазами покупателя. Заказы и личный кабинет доступны после входа.';
   $('order-history').innerHTML = '<div class="empty"><b>Гостевой просмотр</b>История заказов доступна только авторизованным клиентам.</div>';
   $('checkout-form').onsubmit = e => { e.preventDefault(); toast('Чтобы оформить заказ, войдите или зарегистрируйтесь.'); };
@@ -495,7 +501,12 @@ async function startPreview() {
 
 async function start() {
   if (new URLSearchParams(location.search).get('preview') === '1') {
-    startPreview();
+    try {
+      await startPreview();
+    } catch (err) {
+      console.error('Undina guest preview failed:', err);
+      showAuth('Не удалось открыть предпросмотр каталога. ' + (err?.message || 'Проверь подключение и повтори попытку.'));
+    }
     return;
   }
   if (!storeSlug) {
