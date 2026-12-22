@@ -66,5 +66,11 @@ $('orders-list').addEventListener('click',e=>{let b=e.target.closest('[data-copy
 $('order-search').addEventListener('input',e=>{orderQuery=e.target.value.trim().toLowerCase();renderOrders()});
 $('order-filter').addEventListener('change',e=>{orderFilter=e.target.value;renderOrders()});
 $('copy-store-link').onclick=()=>copyText(location.origin+location.pathname.replace(/index\.html$/,'')+'client.html?store='+encodeURIComponent(store.slug),'Ссылка на витрину скопирована');
+$('open-client-preview').onclick=()=>{
+ if(!store){notice('Магазин ещё не загружен');return}
+ const previewData={store:{name:store.name,slug:store.slug},products:products.filter(p=>p.is_active).map(p=>({id:p.id,name:p.name,description:p.description,unit:p.unit,price:p.price,category_id:p.category_id,is_active:p.is_active})),categories:categories.map(c=>({id:c.id,name:c.name}))};
+ try{sessionStorage.setItem('undina_preview_data',JSON.stringify(previewData));const win=window.open('client.html?preview=1','_blank');if(!win)notice('Браузер заблокировал окно. Разреши всплывающие окна для сайта.');}
+ catch(e){notice('Не удалось открыть предпросмотр: '+e.message)}
+};
 supabaseClient.auth.getSession().then(r=>{if(r.error)authScreen(r.error.message);else if(r.data.session)startManager(r.data.session.user);else authScreen()});
 supabaseClient.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT')authScreen()});
