@@ -16,19 +16,24 @@
         <button class="nav-btn active" data-view="orders">Заказы <i id="nav-count">0</i></button>
         <button class="nav-btn" data-view="clients">Клиенты</button>
         <button class="nav-btn" data-view="products">Каталог</button>
+        <button class="nav-btn" data-view="categories">Категории</button>
       </nav>
       <div class="sidebar-bottom"><a id="client-preview-link" class="client-preview-link" href="client.html">Открыть витрину клиента ↗</a><div class="local-mode"><span class="online-dot"></span> Облачный режим</div></div>
     </aside>
     <main class="main">
-      <header class="topbar"><div><div class="eyebrow">ПАНЕЛЬ УПРАВЛЕНИЯ</div><h1 id="page-title">Входящие заказы</h1></div><button class="primary" id="header-action">＋ Новый заказ</button></header>
+      <header class="topbar"><div><div class="eyebrow">ПАНЕЛЬ УПРАВЛЕНИЯ</div><h1 id="page-title">Входящие заказы</h1></div><div class="topbar-actions"><button class="secondary" id="copy-store-link">Ссылка для клиента ↗</button><button class="primary" id="header-action">＋ Новый заказ</button></div></header>
       <section id="view-orders" class="view">
         <div class="stats"><article><span>Всего заказов</span><strong id="stat-total">0</strong></article><article><span>Новые</span><strong id="stat-new">0</strong></article><article><span>Сумма заказов</span><strong id="stat-sum">0 ₽</strong></article></div>
-        <div class="section-head"><div><h2>Последние заявки</h2><p>Все заказы в одном месте</p></div></div>
+        <div class="section-head"><div><h2>Последние заявки</h2><p>Все заказы в одном месте</p></div><div class="filters"><input id="order-search" type="search" placeholder="Поиск по клиенту или заказу"><select id="order-filter"><option>Все</option><option>Новый</option><option>В работе</option><option>Собран</option><option>Выполнен</option><option>Отменён</option></select></div></div>
         <div id="orders-list" class="order-list"></div>
       </section>
       <section id="view-clients" class="view hidden">
         <div class="section-head"><div><h2>Клиенты</h2><p>Контакты и история заказов</p></div><button class="primary" id="add-client">＋ Добавить клиента</button></div>
         <div id="clients-list" class="simple-list"></div>
+      </section>
+      <section id="view-categories" class="view hidden">
+        <div class="section-head"><div><h2>Категории каталога</h2><p>Группировка товаров для покупателей</p></div><button class="primary" id="add-category">＋ Добавить категорию</button></div>
+        <div id="categories-list" class="simple-list"></div>
       </section>
       <section id="view-products" class="view hidden">
         <div class="section-head"><div><h2>Каталог товаров</h2><p>Товары для оформления заявок</p></div><button class="primary" id="add-product">＋ Добавить товар</button></div>
