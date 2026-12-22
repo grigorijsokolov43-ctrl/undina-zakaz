@@ -44,3 +44,8 @@ button,input,select{font:inherit}button{cursor:pointer}.app-shell{min-height:100
 .check-field{display:flex;align-items:center;gap:9px;color:#a9b8be;font-size:12px;margin:12px 0}
 .check-field input{width:auto}
 @media(max-width:720px){.topbar-actions{align-items:flex-end;flex-direction:column}.topbar-actions button{font-size:10px;padding:9px}.filters{width:100%}.filters input{flex:1;min-width:120px}.section-head{flex-wrap:wrap}.history-row{flex-wrap:wrap}}
+
+/* Keep modal actions visible on short/mobile screens. */
+dialog{max-height:calc(100dvh - 24px);overflow:auto}
+dialog form{max-height:calc(100dvh - 24px);overflow-y:auto}
+.modal-actions{position:sticky;bottom:-23px;padding:14px 0 2px;background:#14232c;z-index:2}
