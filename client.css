@@ -118,3 +118,91 @@
 .category-filter:focus{border-color:#d2b477}
 .catalog-head{flex-wrap:wrap}
 @media(max-width:600px){.category-filter-wrap{width:100%}.category-filter{padding:11px}}
+
+
+/* Undina storefront motion: subtle, fast, and accessible. */
+@keyframes undina-rise-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes undina-soft-glow {
+  0%, 100% { box-shadow: 0 12px 40px #0008; }
+  50% { box-shadow: 0 14px 46px #d2b47730; }
+}
+.intro,
+.auth-card,
+.account-card,
+.catalog-section,
+.history-section {
+  animation: undina-rise-in .55s cubic-bezier(.2,.75,.25,1) both;
+}
+.auth-card { animation-delay: .08s; }
+.account-card { animation-delay: .06s; }
+.catalog-section { animation-delay: .12s; }
+.history-section { animation-delay: .18s; }
+.product,
+.history-card {
+  animation: undina-rise-in .42s cubic-bezier(.2,.75,.25,1) both;
+  transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+}
+.product:hover,
+.history-card:hover {
+  transform: translateY(-4px);
+  border-color: #806f4e;
+  box-shadow: 0 12px 28px #0003;
+}
+.add-btn,
+.submit-btn,
+.auth-tabs button,
+#logout-btn,
+.qty button,
+.icon-btn {
+  transition: transform .16s ease, background-color .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.add-btn:hover,
+.submit-btn:hover {
+  box-shadow: 0 5px 18px #d2b47730;
+  transform: translateY(-1px);
+}
+.add-btn:active,
+.submit-btn:active,
+.auth-tabs button:active,
+#logout-btn:active,
+.qty button:active,
+.icon-btn:active {
+  transform: scale(.96);
+}
+.cart-fab {
+  animation: undina-soft-glow 3.8s ease-in-out infinite;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.cart-fab:hover {
+  transform: translateX(-50%) translateY(-3px);
+  box-shadow: 0 16px 48px #0009;
+}
+.toast {
+  transition: opacity .22s ease, transform .22s ease;
+}
+dialog[open] {
+  animation: undina-rise-in .24s cubic-bezier(.2,.75,.25,1) both;
+}
+input, textarea, select {
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+input:focus, textarea:focus, select:focus {
+  box-shadow: 0 0 0 3px #d2b47720;
+}
+@media (hover: none) {
+  .product:hover, .history-card:hover {
+    transform: none;
+    box-shadow: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
