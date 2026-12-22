@@ -18,7 +18,7 @@ async function boot(user){
  if(ctxError||!ctx){showAuth(ctxError?.message||'Нет доступа к CRM.');return}
  context=ctx;showApp();
  const name=ctx.employee.full_name||session.user.email||'Сотрудник';
- $('userName').textContent=name;$('userRole').textContent=({owner:'Владелец',manager:'Руководитель',sales:'Торговый представитель'})[ctx.employee.role]||'Сотрудник';
+ $('userName').textContent=name;$('userRole').textContent=({owner:'Владелец',manager:'Торговый представитель',sales:'Торговый представитель'})[ctx.employee.role]||'Сотрудник';
  $('userAvatar').textContent=$('topAvatar').textContent=(name.trim()[0]||'U').toUpperCase();
  $('today').textContent=new Intl.DateTimeFormat('ru-RU',{weekday:'short',day:'numeric',month:'long'}).format(new Date());
  $('clientLink').href='client.html?store='+encodeURIComponent(ctx.store.slug);
