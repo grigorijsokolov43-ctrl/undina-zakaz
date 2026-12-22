@@ -21,6 +21,8 @@ const storeSlug = new URLSearchParams(location.search).get('store');
 
 let store = null;
 let products = [];
+let categories = [];
+let activeCategory = '';
 let cart = {};
 let currentUser = null;
 let customer = null;
@@ -147,16 +149,24 @@ async function loadCatalog() {
 
   store = data.store;
   products = Array.isArray(data.products) ? data.products : [];
-
+  categories = Array.isArray(data.categories) ? data.categories : [];
+  renderCategoryFilter();
   renderCatalog();
   renderCart();
+}
+
+function renderCategoryFilter() {
+  const select = $('category-filter');
+  if (!select) return;
+  select.innerHTML = '<option value="">Все категории</option>' + categories.map(c => `<option value="${c.id}">${safe(c.name)}</option>`).join('');
+  select.value = activeCategory;
 }
 
 function renderCatalog() {
   const q = $('search').value.trim().toLowerCase();
 
   const list = products.filter(p =>
-    p.name.toLowerCase().includes(q)
+    p.name.toLowerCase().includes(q) && (!activeCategory || p.category_id === activeCategory)
   );
 
   $('catalog-count').textContent =
@@ -168,7 +178,7 @@ function renderCatalog() {
       <article class="product">
         <div class="product-icon">📦  </div>
         <h3>${safe(p.name)}</h3>
-        <div class="unit">Цена за ${safe(p.unit || 'шт.')}</div>
+        <div class="unit">${safe(p.category_name || 'Без категории')} · цена за ${safe(p.unit || 'шт.')}</div>
         <div class="product-bottom">
           <div class="price">${money(p.price)}</div>
           <button class="add-btn" data-add="${p.id}">
@@ -378,6 +388,7 @@ $('cart-lines').addEventListener('click', e => {
 });
 
 $('search').addEventListener('input', renderCatalog);
+$('category-filter')?.addEventListener('change', e => { activeCategory = e.target.value; renderCatalog(); });
 
 $('open-cart').onclick = () => $('cart-dialog').showModal();
 $('close-cart').onclick = () => $('cart-dialog').close();
