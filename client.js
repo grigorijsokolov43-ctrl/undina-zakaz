@@ -444,7 +444,40 @@ $('checkout-form').onsubmit = async e => {
   }
 };
 
+function startPreview() {
+  let data;
+  try { data = JSON.parse(sessionStorage.getItem('undina_preview_data') || 'null'); }
+  catch { data = null; }
+  if (!data || !data.store || !Array.isArray(data.products)) {
+    showAuth('Предпросмотр не найден. Открой его кнопкой из панели менеджера.');
+    return;
+  }
+  store = data.store;
+  products = data.products;
+  categories = Array.isArray(data.categories) ? data.categories : [];
+  customer = { full_name: 'Тестовый покупатель', organization_name: 'Демонстрационный просмотр', phone: 'Тестовый режим' };
+  currentUser = null;
+  showStorefront();
+  $('account-name').textContent = 'Предпросмотр';
+  $('logout-btn').hidden = true;
+  $('welcome-text').textContent = 'Так каталог выглядит глазами покупателя. Это демонстрационный режим.';
+  $('order-history').innerHTML = '<div class="empty"><b>Демо-режим</b>История заказов доступна только авторизованным клиентам.</div>';
+  $('checkout-form').onsubmit = e => { e.preventDefault(); toast('В демо-режиме заказ не отправляется.'); };
+  const submit = $('checkout-form').querySelector('[type="submit"]');
+  submit.disabled = true;
+  submit.textContent = 'Заказ недоступен в демо';
+  $('checkout-form').querySelector('.notice').textContent = 'Корзину можно проверить, но отправка заказов отключена.';
+  $('storefront').insertAdjacentHTML('afterbegin', '<div style="margin:0 0 18px;padding:13px 16px;border:1px solid #bda16e;border-radius:12px;background:#bda16e18;color:inherit;font-size:13px">◉ <b>Режим предпросмотра</b> · цены обычные, персональные цены не загружены. Заказы не отправляются.</div>');
+  renderCategoryFilter();
+  renderCatalog();
+  renderCart();
+}
+
 async function start() {
+  if (new URLSearchParams(location.search).get('preview') === '1') {
+    startPreview();
+    return;
+  }
   if (!storeSlug) {
     showAuth('В ссылке не указан магазин.');
     return;
