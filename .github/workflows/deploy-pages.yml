@@ -1,4 +1,5 @@
 name: Publish Undina Zakaz
+# Rebuild CRM preview from crm-development without replacing the legacy storefront or manager app
 
 on:
   push:
