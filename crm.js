@@ -22,7 +22,7 @@ async function boot(user){
  $('userAvatar').textContent=$('topAvatar').textContent=(name.trim()[0]||'U').toUpperCase();
  $('today').textContent=new Intl.DateTimeFormat('ru-RU',{weekday:'short',day:'numeric',month:'long'}).format(new Date());
  $('clientLink').href='client.html?store='+encodeURIComponent(ctx.store.slug);
- await loadData();
+ try{await loadData()}catch(err){showAuth('Не удалось загрузить данные CRM: '+err.message)}
 }
 async function loadData(){
  const sid=context.store.id;
@@ -42,7 +42,7 @@ async function loadData(){
 function renderAll(){renderStats();renderRecentOrders();renderClients();renderOrders();renderTasks();renderProducts();fillSelects();$('clientNavCount').textContent=mergedCustomers().length;$('orderNavCount').textContent=orders.filter(o=>o.status==='Новый').length;$('welcomeLine').textContent=context.store.name+' · данные обновлены '+new Intl.DateTimeFormat('ru-RU',{hour:'2-digit',minute:'2-digit'}).format(new Date())}
 function renderStats(){
  const start=new Date();start.setDate(1);start.setHours(0,0,0,0);
- const month=orders.filter(o=>new Date(o.created_at)>=start);const revenue=month.reduce((s,o)=>s+Number(o.total||0),0);
+ const month=orders.filter(o=>new Date(o.created_at)>=start && o.status!=='Отменён');const revenue=month.reduce((s,o)=>s+Number(o.total||0),0);
  $('statRevenue').textContent=money(revenue);$('statOrders').textContent=orders.length;$('statNewOrders').textContent='Новых: '+orders.filter(o=>o.status==='Новый').length;
  $('statClients').textContent=mergedCustomers().length;$('statAverage').textContent=money(month.length?revenue/month.length:0);
 }
@@ -88,7 +88,7 @@ $('addOrderLine').addEventListener('click',()=>{const p=products.find(x=>x.id===
 $('orderLines').addEventListener('click',e=>{const b=e.target.closest('[data-remove-line]');if(b){orderDraft.splice(Number(b.dataset.removeLine),1);renderDraft()}});
 $('orderForm').addEventListener('submit',async e=>{e.preventDefault();if(!orderDraft.length||!$('orderCustomer').value){toast('Выберите клиента и добавьте товары');return}const items=orderDraft.map(x=>({product_id:x.id,quantity:x.quantity}));const {error}=await supabaseClient.rpc('crm_create_order',{p_customer_id:$('orderCustomer').value,p_items:items,p_comment:$('orderComment').value});if(error){toast('Не удалось создать заказ: '+error.message);return}e.target.reset();orderDraft=[];renderDraft();$('orderDialog').close();await loadData();toast('Заказ создан и добавлен в общую очередь')});
 $('taskForm').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target);const due=String(f.get('due_at')||'');const payload={store_id:context.store.id,title:String(f.get('title')).trim(),customer_id:String(f.get('customer_id')||'')||null,due_at:due?new Date(due).toISOString():null,priority:String(f.get('priority')||'normal'),description:String(f.get('description')||''),created_by:session.user.id,assigned_to:session.user.id};const {error}=await supabaseClient.from('crm_tasks').insert(payload);if(error){toast('Не удалось сохранить задачу: '+error.message);return}e.target.reset();$('taskDialog').close();await loadData();toast('Задача сохранена')});
-$('loginForm').addEventListener('submit',async e=>{e.preventDefault();const b=$('loginButton');b.disabled=true;b.textContent='Входим…';const f=new FormData(e.target);const {data,error}=await supabaseClient.auth.signInWithPassword({email:String(f.get('email')).trim(),password:String(f.get('password'))});b.disabled=false;b.textContent='Войти в CRM';if(error){$('authMessage').textContent=error.message;return}try{await boot(data.user)}catch(err){await supabaseClient.auth.signOut();showAuth(err.message)}});
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();const b=$('loginButton');b.disabled=true;b.textContent='Входим…';const f=new FormData(e.target);const {data,error}=await supabaseClient.auth.signInWithPassword({email:String(f.get('email')).trim(),password:String(f.get('password'))});b.disabled=false;b.textContent='Войти в CRM';if(error){$('authMessage').textContent=error.message;return}try{await boot(data.user)}catch(err){showAuth(err.message)}});
 $('logoutButton').addEventListener('click',async()=>{await supabaseClient.auth.signOut();session=null;context=null;showAuth('Вы вышли из CRM')});
 supabaseClient.auth.getSession().then(async({data,error})=>{if(error){showAuth(error.message);return}if(data.session){try{await boot(data.session.user)}catch(e){showAuth(e.message)}}else showAuth('')});
 supabaseClient.auth.onAuthStateChange((event,newSession)=>{if(event==='SIGNED_OUT'){session=null;context=null;showAuth('Вы вышли из CRM')}});
